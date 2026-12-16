@@ -1,6 +1,6 @@
 [package]
 name = "moekoemusic"
-version = "1.7.2"
+version = "1.7.3"
 description = "MoeKoe Music"
 authors = ["MoeJue <MoeJue@qq.com>"]
 edition = "2021"

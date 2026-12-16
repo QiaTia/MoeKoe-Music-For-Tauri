@@ -33,3 +33,33 @@
 - `backgroundThrottling` 设置暂不生效（Tauri 无 API）。
 - 组队活动链路（前端→rust-api→酷狗 `/youth/v1/ut/*`）已实现并通过编译/单测，但**未做真机联调**（需登录态 cookie + 真实活动期）。
 - 变更已 `git add` 暂存于 `feat/v1.7.0-port`，**未提交**——如需我提交/推送请告知。
+
+---
+
+# v1.7.3 移植记录
+
+> 分支 `feat/v1.7.3` ｜ 基线 v1.7.2（`4dac953`）→ v1.7.3（`30f9fd5`，2026-12-12）｜ 版本 bump 至 **1.7.3**
+
+## 一、已同步
+
+| 类别 | 上游提交 | 内容 | 适配方式 |
+|---|---|---|---|
+| 本地歌词 | 6300469 | 同名 krc/lrc 歌词（优先级 krc > lrc）、格式徽章、UTF-8/UTF-16/GBK 解码 | `LyricsHandler.js` / `LocalMusicQueue.js` / `LocalMusic.vue` 本地未分叉，整文件覆盖；`PlayerControl.vue` 手工合 4 处 |
+| 播放地址过期 | f24a985 | 缓存 `url` 超过 1 小时（`queryAt`）重新取链 | Queue 整文件覆盖；`PlayerControl.vue` 手工合 `isSongUrlExpired` + `resumePlayback`；**修复上游缺陷**：`onMounted` 恢复缓存处上游直接 `return` 会跳过播放模式/媒体会话初始化，改为仅跳过设 `audio.src` |
+| 风控校验 | 6be8e5c | `riskVerify` 识别 `errcode`、取消验证时补 `ssaCode`；队列用 `isRiskError` 判定 | `riskVerify.js`、`OnlineMusicQueue.js` 整文件覆盖；`request.js` 已重写为 Tauri invoke 通道（`invokeWithRisk` 与新版契约等价），不改；`tests/unit/riskVerify.test.js` 1 条断言按新契约更新 |
+| 阿拉伯语 | dcf6cf7 | `ar.json` 337 条 + i18n 注册 + 语言选项 | `ar.json`、`utils/i18n.js` 整文件覆盖；`settings.js` 手工加 `العربية` 选项 |
+| 听歌识曲 | 6dc7067 | 音频输入权限错误提示、流清理 | `Recognize.vue` 覆盖后补回本地 `ensureHttps` 2 处；Electron 主进程 / preload / `createRequest.js` 的 ArrayBuffer 转换不适用（Tauri 二进制走独立 `recognize_audio` 命令） |
+| 版本号 | 30f9fd5 | 1.7.3 | `package.json`、`tauri.conf.json`、`Cargo.toml`、`Cargo.lock` 同步 |
+
+## 二、跳过
+
+- **插件市场 / 扩展管理**（cf9178c、2e3cbef，`ExtensionManager.vue` / `SettingsModal.vue` / `Settings.vue` / `utils.js`）：Tauri 版无 Chromium 扩展体系、设置页已屏蔽「插件」分节，跳过。
+- **Electron 迷你播放器**（a1f2442，`electron/miniPlayer.js`、`mini-player.html`、`mini-player` 两个 i18n key、`minimizeToTrayWhenMiniPlayerOpen` 设置）：本地已有 Tauri 自研 `MiniPlayer.vue` + Rust 窗口命令，不照搬。
+- **依赖升级**（da49f06）：vue-i18n ^10 暂不升 ^11；ws / kugoumusicapi / electron-builder 本地不存在。
+- 文档 / CI / 锁文件类（032c86a、b548261、145efd8）：不适用。
+
+## 三、验证
+
+- `pnpm test`：22 文件 276 用例全部通过
+- `pnpm build`：通过
+- `src-tauri` `cargo check --offline`：通过
