@@ -81,8 +81,8 @@ describe('handleRiskResponse', () => {
       requestAgain,
       requestRiskApi
     );
-    // 默认替身取消验证 → handled:true 且回传原始 payload
-    expect(r).toEqual({ handled: true, data: { status: 0 } });
+    // 默认替身取消验证 → handled:true，并在 payload 缺少 ssaCode 时补入 eventId
+    expect(r).toEqual({ handled: true, data: { status: 0, ssaCode: 'EVT' } });
     expect(requestAgain).not.toHaveBeenCalled();
   });
 
