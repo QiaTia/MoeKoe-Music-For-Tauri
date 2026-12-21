@@ -71,12 +71,10 @@
 | P2 | `i18n.js` 沿用上游 `legacy:false` 但本地仍是 vue-i18n ^10，模板 14 处 `$t()` 依赖隐式的 `globalInjection` 默认值 | 显式加 `globalInjection: true` 锁定行为 |
 | P2 | 识曲新增的 3 个权限 API 在 Tauri 兼容层缺失 | `tauriShim.js` 补安全降级（预检返回 true、设置页 noop） |
 | P3 | `ar.json` 缺本地独有 key `ting-ge-shi-qu` / `shi-zhong-guan-bi`，反多 2 个 mini-player key | 补齐 + 清理，现与 zh-CN 的 335 个 key 完全对齐 |
-| P0 | 本地 tag `v1.7.3` 曾指向上游 Electron 提交 `30f9fd5`（含 `electron/main.js`、无 `src-tauri`），直接推送会触发 release 拉错代码 | 见下方「发布前必做」 |
+| P0 | 本地 tag `v1.7.3` 曾指向上游 Electron 提交 `30f9fd5`（含 `electron/main.js`、无 `src-tauri`），直接推送会触发 release 拉错代码 | 已修正：删旧 tag → `git merge -s ours 30f9fd5` 补血缘 → 重打 annotated tag 到含全部修复的 HEAD |
 
-### 发布前必做：修正 tag 指向
-```bash
-git tag -d v1.7.3
-git merge -s ours --no-edit 30f9fd5   # 可选：补血缘，之后 tag 打在新 HEAD
-git tag -a v1.7.3 -m "release 1.7.3" HEAD
-```
-修正后确认 `git show v1.7.3:package.json` 含 tauri 构建栈、无 `main: electron/main.js`，再推送 tag 触发 release。
+### tag 修正结果（已完成）
+- 修复先提交：`7c0b5f6`；血缘合并：`53b60e0`（`-s ours`，工作树未变，`30f9fd5` 已成为祖先）；tag `v1.7.3` → `d642c5c`（annotated）。
+- 已验证 tag 内容：`package.json` 版本 1.7.3 + tauri 构建栈、含 `src-tauri`、无 `electron/` 目录、含本次 3 项修复。
+- 复验命令：`git show v1.7.3:package.json`、`git ls-tree -d --name-only v1.7.3`。
+- ⚠️ 推送 tag（`git push origin v1.7.3`）会触发 `release.yml` 构建发布，需单独确认后执行。
