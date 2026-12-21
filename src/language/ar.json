@@ -90,6 +90,7 @@
   "shou-ge": "أغنية",
   "shou-ye": "الرئيسية",
   "yin-le-ku": "المكتبة",
+  "ting-ge-shi-qu": "التعرف على الموسيقى",
   "sou-suo-yin-le-ge-shou-ge-dan": "ابحث عن موسيقى أو فنانين أو قوائم تشغيل...",
   "she-zhi": "الإعدادات",
   "tui-chu": "تسجيل الخروج",
@@ -331,7 +332,6 @@
   "web-api-url-preview": "معاينة عنوان Web API",
   "zi-dong-jue-ding": "تحديد تلقائي",
   "shi-zhong-kai-qi": "مفعّل دائمًا",
-  "fu-zhi": "نسخ",
-  "mini-player": "المشغّل المصغّر",
-  "minimizeToTrayWhenMiniPlayerOpen": "إخفاء النافذة عند فتح المشغّل المصغّر"
+  "shi-zhong-guan-bi": "معطّل دائمًا",
+  "fu-zhi": "نسخ"
 }

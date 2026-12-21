@@ -33,6 +33,9 @@ const defaultLocale = JSON.parse(localStorage.getItem('settings'))?.['language']
 
 const i18n = createI18n({
   legacy: false,
+  // 显式锁定全局 $t 注入：模板中仍有 14 个 .vue 直接使用 $t()，
+  // vue-i18n v10/v11 下 legacy:false 需 globalInjection:true 才保证 $t 挂载到 globalProperties
+  globalInjection: true,
   locale: defaultLocale,
   fallbackLocale: 'zh-CN',
   messages,

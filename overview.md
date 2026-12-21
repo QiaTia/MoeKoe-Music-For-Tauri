@@ -38,7 +38,7 @@
 
 # v1.7.3 移植记录
 
-> 分支 `feat/v1.7.3` ｜ 基线 v1.7.2（`4dac953`）→ v1.7.3（`30f9fd5`，2026-12-12）｜ 版本 bump 至 **1.7.3**
+> 分支 `feat/v1.7.3` ｜ 基线 v1.7.2（`4dac953`）→ 上游 v1.7.3（`30f9fd5`，2026-12-12）｜ 本仓库移植提交 `2f932da` ｜ 版本 bump 至 **1.7.3**
 
 ## 一、已同步
 
@@ -48,7 +48,7 @@
 | 播放地址过期 | f24a985 | 缓存 `url` 超过 1 小时（`queryAt`）重新取链 | Queue 整文件覆盖；`PlayerControl.vue` 手工合 `isSongUrlExpired` + `resumePlayback`；**修复上游缺陷**：`onMounted` 恢复缓存处上游直接 `return` 会跳过播放模式/媒体会话初始化，改为仅跳过设 `audio.src` |
 | 风控校验 | 6be8e5c | `riskVerify` 识别 `errcode`、取消验证时补 `ssaCode`；队列用 `isRiskError` 判定 | `riskVerify.js`、`OnlineMusicQueue.js` 整文件覆盖；`request.js` 已重写为 Tauri invoke 通道（`invokeWithRisk` 与新版契约等价），不改；`tests/unit/riskVerify.test.js` 1 条断言按新契约更新 |
 | 阿拉伯语 | dcf6cf7 | `ar.json` 337 条 + i18n 注册 + 语言选项 | `ar.json`、`utils/i18n.js` 整文件覆盖；`settings.js` 手工加 `العربية` 选项 |
-| 听歌识曲 | 6dc7067 | 音频输入权限错误提示、流清理 | `Recognize.vue` 覆盖后补回本地 `ensureHttps` 2 处；Electron 主进程 / preload / `createRequest.js` 的 ArrayBuffer 转换不适用（Tauri 二进制走独立 `recognize_audio` 命令） |
+| 听歌识曲 | 6dc7067 | 音频输入权限错误提示、流清理 | `Recognize.vue` 覆盖后补回本地 `ensureHttps` 2 处；Electron 主进程 / preload / `createRequest.js` 的 ArrayBuffer 转换不适用（Tauri 二进制走独立 `recognize_audio` 命令）；`requestMicrophoneAccess` / `requestSystemAudioAccess` / `openMicrophoneSettings` 在 `tauriShim.js` 补降级实现（返回 true / noop，由 WebView 权限模型处理，拒绝时走 `NotAllowedError` 中文提示） |
 | 版本号 | 30f9fd5 | 1.7.3 | `package.json`、`tauri.conf.json`、`Cargo.toml`、`Cargo.lock` 同步 |
 
 ## 二、跳过
@@ -63,3 +63,20 @@
 - `pnpm test`：22 文件 276 用例全部通过
 - `pnpm build`：通过
 - `src-tauri` `cargo check --offline`：通过
+
+## 四、审阅后修复（2026-12-21）
+
+| 级别 | 问题 | 处理 |
+|---|---|---|
+| P2 | `i18n.js` 沿用上游 `legacy:false` 但本地仍是 vue-i18n ^10，模板 14 处 `$t()` 依赖隐式的 `globalInjection` 默认值 | 显式加 `globalInjection: true` 锁定行为 |
+| P2 | 识曲新增的 3 个权限 API 在 Tauri 兼容层缺失 | `tauriShim.js` 补安全降级（预检返回 true、设置页 noop） |
+| P3 | `ar.json` 缺本地独有 key `ting-ge-shi-qu` / `shi-zhong-guan-bi`，反多 2 个 mini-player key | 补齐 + 清理，现与 zh-CN 的 335 个 key 完全对齐 |
+| P0 | 本地 tag `v1.7.3` 曾指向上游 Electron 提交 `30f9fd5`（含 `electron/main.js`、无 `src-tauri`），直接推送会触发 release 拉错代码 | 见下方「发布前必做」 |
+
+### 发布前必做：修正 tag 指向
+```bash
+git tag -d v1.7.3
+git merge -s ours --no-edit 30f9fd5   # 可选：补血缘，之后 tag 打在新 HEAD
+git tag -a v1.7.3 -m "release 1.7.3" HEAD
+```
+修正后确认 `git show v1.7.3:package.json` 含 tauri 构建栈、无 `main: electron/main.js`，再推送 tag 触发 release。

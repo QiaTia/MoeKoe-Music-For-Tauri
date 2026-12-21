@@ -180,6 +180,13 @@ export function installTauriShim() {
             onMessage: () => () => { },
         },
         showOpenDialog: async () => ({ canceled: true, filePaths: [] }),
+        // 媒体权限预检：Electron 主进程会检查系统级权限（macOS TCC），Tauri 无此机制。
+        // 返回 true 表示无需预检，交给 WebView 自身权限模型处理 getUserMedia / getDisplayMedia；
+        // 权限被拒时抛出的 NotAllowedError 由 Recognize.vue 的 getAudioInputErrorMessage 转成中文提示。
+        requestMicrophoneAccess: async () => true,
+        requestSystemAudioAccess: async () => true,
+        // 预检恒为 true，此分支正常情况下不会走到；保留 noop 避免 "not a function" 硬错误
+        openMicrophoneSettings: noopAsync,
     };
 
     // ---- 启动信息：合成 version / show-disclaimer / url-params 事件 ----
