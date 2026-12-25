@@ -420,6 +420,10 @@ html.dark {
             color: $text-primary;
         }
 
+        .queue-artist {
+            color: $text-secondary;
+        }
+
         li {
             border: none;
         }
@@ -432,6 +436,81 @@ html.dark {
 
     .modal {
         color: $text-primary;
+    }
+
+    // CustomModal（$modal.alert/confirm/prompt）卡片的白色底写死在 scoped 样式里，
+    // 只覆盖文字色会变成白底浅字；这里只针对 .modal-overlay 下的卡片，避免影响
+    // Settings / PlaylistSelectModal 把 .modal 当全屏遮罩用的节点
+    .modal-overlay > .modal {
+        background-color: $bg-card;
+        color: $text-primary;
+
+        .prompt-input {
+            background-color: $bg-input;
+            border-color: $border-color;
+            color: $text-primary;
+        }
+    }
+
+    // 风控验证弹窗：未定义变量兜底值全是浅色（#f2f2f2 按钮、#666 提示字），
+    // 且 --background-color 会被 applyColorTheme 行内样式覆成浅色，改为显式深色值
+    .risk-verify-card {
+        background-color: $bg-card;
+        color: $text-primary;
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+
+        h3 {
+            color: $text-primary;
+        }
+    }
+
+    .risk-verify-tip {
+        color: $text-secondary;
+    }
+
+    .risk-verify-input {
+        background-color: $bg-input;
+        border-color: $border-color;
+        color: $text-primary;
+
+        &::placeholder {
+            color: $text-muted;
+        }
+    }
+
+    .risk-verify-btn-ghost {
+        background-color: $bg-input;
+        color: $text-primary;
+
+        &:hover:not(:disabled) {
+            background-color: $bg-hover;
+        }
+    }
+
+    // 消息提示 Toast
+    .message {
+        background-color: $bg-card;
+        color: $text-primary;
+    }
+
+    .message-success {
+        background-color: rgba(103, 194, 58, 0.16);
+        color: #85ce61;
+    }
+
+    .message-error {
+        background-color: rgba(245, 108, 108, 0.16);
+        color: #f78989;
+    }
+
+    .message-warning {
+        background-color: rgba(230, 162, 60, 0.16);
+        color: #ebb563;
+    }
+
+    .message-info {
+        background-color: rgba(144, 147, 153, 0.16);
+        color: #b1b3b8;
     }
 
     .search-results {
@@ -819,13 +898,78 @@ html.dark {
         border: none !important;
     }
 
-    .update-dialog .secondary-button {
-        background-color: $bg-input !important;
-        color: $text-primary !important;
-        border: 1px solid #373434 !important;
+    .update-dialog {
+        // 更新日志区：原本写死浅底，且内部标题会被 .modal-content h3 覆成浅色，深色下浅底浅字
+        .update-log-box {
+            background-color: $bg-input;
+            border-color: $border-color;
+            color: $text-primary;
 
-        &:hover {
-            background-color: $bg-hover !important;
+            h2,
+            h3,
+            h4,
+            h5,
+            h6 {
+                color: $text-primary;
+                border-bottom-color: $border-color;
+            }
+
+            blockquote {
+                color: $text-secondary;
+            }
+
+            code {
+                background: rgba(255, 255, 255, 0.08);
+                color: $text-primary;
+            }
+
+            pre {
+                background: rgba(0, 0, 0, 0.3);
+            }
+
+            pre code {
+                background: transparent;
+            }
+
+            li {
+                background-color: transparent;
+                color: $text-primary;
+
+                &:hover {
+                    background-color: transparent;
+                }
+            }
+        }
+
+        .update-status,
+        .update-meta,
+        .update-progress-percent {
+            color: $text-secondary;
+        }
+
+        .update-progress-bar {
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        .update-hint {
+            background: rgba(255, 152, 0, 0.14);
+            border-color: rgba(255, 152, 0, 0.35);
+            color: #ffcf87;
+
+            code {
+                background: rgba(255, 255, 255, 0.08);
+                color: #ffe6bf;
+            }
+        }
+
+        .secondary-button {
+            background-color: $bg-input !important;
+            color: $text-primary !important;
+            border: 1px solid #373434 !important;
+
+            &:hover {
+                background-color: $bg-hover !important;
+            }
         }
     }
 
